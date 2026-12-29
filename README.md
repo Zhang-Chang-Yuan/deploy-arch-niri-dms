@@ -7,7 +7,7 @@
 - 设备：HP OMEN 16-b0xxx 笔记本（Intel UHD + NVIDIA RTX 3050 Ti 双显卡）
 - 系统：Arch Linux（UEFI + systemd-boot + UKI，btrfs 根分区，zram）
 - 桌面：niri 26.04 + Dux Modular Shell（DMS）2.1.2 / Quickshell 0.3.2
-- 其他：fcitx5 中文输入法、kitty 终端、fish shell、VS Code、Godot、Blender、mihomo 系统代理（TUN + 国内直连 + DMS 本地插件 mihomoProxy）、蓝牙/代理开关状态跨重启记录、Docker 容器环境（系统盘数据目录、镜像拉取走代理、容器经 TUN 分流）、Readest 阅读器、动漫壁纸与动态主题色（Wallhaven 4K 动漫图库 + 手动精品池 + DMS 原生轮播 + Matugen）、启动器无用图标隐藏（Qt V4L2、Fcitx 迁移向导、键盘布局查看器、OpenJDK Console/Shell）、JDK 8/11/21/25、Maven（阿里云 Central 镜像）、Telegram Desktop
+- 其他：fcitx5 中文输入法、kitty 终端、fish shell、VS Code、Godot、Blender、mihomo 系统代理（TUN + 国内直连 + DMS 本地插件 mihomoProxy）、蓝牙/代理开关状态跨重启记录、Docker 容器环境（系统盘数据目录、镜像拉取走代理、容器经 TUN 分流）、Readest 阅读器、动漫壁纸与动态主题色（Wallhaven 4K 动漫图库 + 手动精品池 + DMS 原生轮播 + Matugen）、启动器无用图标隐藏（Qt V4L2、Fcitx 迁移向导、键盘布局查看器）、Telegram Desktop
 
 ## 文档组织规则
 
@@ -72,9 +72,9 @@
 - 蓝牙与代理开关状态由 DMS 本地插件状态文件记录并在登录后恢复（蓝牙见 007 第 6 节、代理见 026 第 5/7 节）；蓝牙启动不自动上电，代理由 mihomo 服务启动后恢复
 - 数据盘（当前挂载点 `/data`）仅存放用户自行管理的定档数据；部署文档中的应用、镜像、容器、缓存、日志等运行数据均存放在系统盘，不写入或改动 `/data`（规则见 AGENT 1.8）
 - Docker 容器环境见 019：数据存放在系统盘（Docker Root Dir `/var/lib/docker`，containerd 内容 `/var/lib/containerd`）；镜像拉取经 mihomo 代理，容器 DNS/出站经宿主 TUN 由 mihomo 规则分流；eno1 设为不参与 network-online 等待以避免阻塞 docker 启动；Docker 保持仅 root 控制（当前用户不加入 docker 组、不改 socket 属组，`docker`/`docker compose` 统一通过 `sudo` 执行）
+- 开发环境统一在 Docker 容器中使用，本机不安装 JDK、Maven 等工具链
 - 阅读器 Readest 见 020：Arch `extra` 单包（自带 CEF、`com.bilingify.readest.desktop` 与 `readest` 图标；Linux 版经 XWayland 运行）；在用户级以相同 desktop ID 覆盖包内入口，补 `Exec=readest %U` 与文件 MIME，避免启动器出现重复入口；EPUB/PDF/MOBI/AZW3/FB2/CBZ 默认关联 Readest（`com.bilingify.readest.desktop`），TXT/Markdown/HTML 保留 VS Code/Firefox 默认；PDF 为 PDF.js 基础阅读，不支持 DjVu/CBR/可填写表单与写回 PDF 批注
 - 动漫壁纸与主题色见 011：自动池为 Wallhaven 4K SFW 动漫收藏榜（仅 Anime 分类、16:9、3840x2160–5120x2880、≤16MB、收藏数降序随机页；本地目录 `~/.local/share/wallpapers/anime`，首批 24 张，systemd 用户定时器每周补充最多 8 张）；手动精品池为 `~/.local/share/wallpapers/anime-favorites`（Pixiv/Zerochan/Anime-Pictures 等自选 4K+ 16:9 图）；DMS 以 `~/.local/share/wallpapers` 为轮播目录递归随机切换（30 分钟、全屏/锁屏自动暂停）；主题色由 Matugen 按当前壁纸主色生成（`matugenSourceMode=dominant` 取 matugen 默认大面积主色；配色 `scheme-vibrant` 保留源色相并提高饱和度（更鲜艳；灰/白等中性主色可能偏蓝），避免 expressive 的色相旋转；深色界面，同步 kitty/GTK/Firefox/VS Code/fcitx5/niri 模板）；手动切换用 `dms ipc call wallpaper next`/`prev`
-- 启动器无用图标隐藏见 012：在 `~/.local/share/applications/` 写入同 desktop ID 覆盖并设 `NoDisplay=true`，隐藏 `qv4l2`/`qvidcap`（v4l-utils 的 Qt V4L2 工具）、Fcitx 5 迁移向导与键盘布局查看器（fcitx5-configtool）及 OpenJDK 11/21/25 的 `jconsole`/`jshell`（JDK 8 无桌面入口；`java-java*-openjdk.desktop` 包内已 `NoDisplay=true` 并保留 jar 关联）；不卸载 `v4l-utils`/`fcitx5-configtool`/JDK、不改系统 desktop 文件；恢复显示见 012 第 4 节
-- JDK 与 Maven 见 002：Arch 官方 OpenJDK 8/11/21/25 四版本并存，默认 JDK 21（`archlinux-java`）；Maven 3.10.2 使用系统默认 JDK，`~/.m2/settings.xml` 配置阿里云 Central 镜像并经本机 mihomo 代理 `127.0.0.1:7890` 访问（Java/Maven 不读取环境变量代理）
+- 启动器无用图标隐藏见 012：在 `~/.local/share/applications/` 写入同 desktop ID 覆盖并设 `NoDisplay=true`，隐藏 `qv4l2`/`qvidcap`（v4l-utils 的 Qt V4L2 工具）、Fcitx 5 迁移向导与键盘布局查看器（fcitx5-configtool）；不卸载 `v4l-utils`/`fcitx5-configtool`、不改系统 desktop 文件；恢复显示见 012 第 4 节
 - Telegram 见 021：Arch 官方 `extra` 单包 `telegram-desktop`（Official Telegram Desktop client，当前 7.5.4-1；自带 `/usr/bin/Telegram`、`org.telegram.desktop.desktop` 与 `org.telegram.desktop` 图标，Qt6 原生 Wayland，DMS 托盘图标可用）；使用系统代理环境变量（`ALL_PROXY`/`HTTP(S)_PROXY=127.0.0.1:7890`，见 026）经 mihomo 代理连接 Telegram DC，无需应用内单独配置代理；数据目录 `~/.local/share/TelegramDesktop`；界面为简体中文，首次启动为欢迎/登录界面
 - `AGENT.md` 为文档规则文件，其中包含与目标机器绑定的配置约定，请勿直接套用到其他环境
