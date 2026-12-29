@@ -14,6 +14,6 @@ sudo pacman -S --needed telegram-desktop
 ```bash
 # 也可从 DMS 启动器打开（org.telegram.desktop.desktop）；数据目录为 ~/.local/share/TelegramDesktop（tdata 与 log.txt）
 # 首次启动为欢迎/登录界面，界面语言为简体中文（设置 → 语言 可改），需输入手机号并输入 Telegram 发来的登录码登录
-# 网络：Telegram 读取本机系统代理环境变量（ALL_PROXY/HTTP(S)_PROXY=127.0.0.1:7890，见 028）经 mihomo 连接 Telegram DC；设置 → 连接类型 保持“默认（已使用 TCP 连接）”即可，无需在应用内单独配置代理
+# 网络：Telegram 读取本机系统代理环境变量（ALL_PROXY/HTTP(S)_PROXY=127.0.0.1:7890，见 026）经 mihomo 连接 Telegram DC；设置 → 连接类型 保持“默认（已使用 TCP 连接）”即可，无需在应用内单独配置代理
 Telegram
 ```
