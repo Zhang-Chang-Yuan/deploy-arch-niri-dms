@@ -10,10 +10,10 @@ cp -n ~/.config/niri/config.kdl ~/.config/niri/config.kdl.bak
 
 ```kdl
 //////////////////////////////
-// 显示：eDP-1 使用 1920x1080@165.004，scale 1
+// 显示：eDP-1 使用 1920x1080@165.004，scale 1.25
 //////////////////////////////
 output "eDP-1" {
     mode "1920x1080@165.004"
-    scale 1
+    scale 1.25
 }
 ```
